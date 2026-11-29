@@ -181,5 +181,25 @@ namespace Cortex.Transfere
             return errors.Count == 0;
         }
 
+        public static bool MoveFolder(string sourceDir, string destDir, DuplicateAction action, out string error)
+        {
+            error = "";
+            if (Directory.Exists(destDir))
+            {
+                error = "Destination already exists.";
+                return false;
+            }
+
+            if (!CopyFolder(sourceDir, destDir, action, out error))
+                return false;   
+
+            try
+            {
+                Directory.Delete(sourceDir, true);
+                return true;
+            }
+            catch (IOException ex) { error = ex.Message; return false; }
+            catch (UnauthorizedAccessException ex) { error = ex.Message; return false; }
+        }
     }
 }
