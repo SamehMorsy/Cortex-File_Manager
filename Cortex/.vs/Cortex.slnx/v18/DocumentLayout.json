@@ -1,23 +1,201 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\form2.transfer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form2.transfer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\form_transferprogress.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form_transferprogress.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\search\\searchoperations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:search\\searchoperations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\transfer\\transferrunner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:transfer\\transferrunner.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\transfer\\transferoperations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:transfer\\transferoperations.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form2.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|c:\\users\\sameh\\onedrive\\documents\\github\\cortex-file_manager\\cortex\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form1.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{2CA4B5FE-DA64-4C23-A226-A025811E8D20}|Cortex.csproj|solutionrelative:form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
-      "VerticalTabListWidth": 319,
+      "VerticalTabListWidth": 100,
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 1,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.cs",
+              "RelativeDocumentMoniker": "Form1.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.cs [Design]",
+              "RelativeToolTip": "Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T21:57:29.081Z",
+              "IsPinned": true,
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form2.Transfer.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.Transfer.cs",
+              "RelativeDocumentMoniker": "Form2.Transfer.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.Transfer.cs*",
+              "RelativeToolTip": "Form2.Transfer.cs*",
+              "ViewState": "AgIAAHIBAAAAAAAAAAAAAI4BAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:37:02.489Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Form_TransferProgress.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form_TransferProgress.cs",
+              "RelativeDocumentMoniker": "Form_TransferProgress.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form_TransferProgress.cs*",
+              "RelativeToolTip": "Form_TransferProgress.cs*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:34:43.707Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "SearchOperations.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Search\\SearchOperations.cs",
+              "RelativeDocumentMoniker": "Search\\SearchOperations.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Search\\SearchOperations.cs*",
+              "RelativeToolTip": "Search\\SearchOperations.cs*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:29:59.68Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TransferRunner.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Transfer\\TransferRunner.cs",
+              "RelativeDocumentMoniker": "Transfer\\TransferRunner.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Transfer\\TransferRunner.cs*",
+              "RelativeToolTip": "Transfer\\TransferRunner.cs*",
+              "ViewState": "AgIAAOwAAAAAAAAAAAAowCcAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:26:14.751Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "TransferOperations.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Transfer\\TransferOperations.cs",
+              "RelativeDocumentMoniker": "Transfer\\TransferOperations.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Transfer\\TransferOperations.cs*",
+              "RelativeToolTip": "Transfer\\TransferOperations.cs*",
+              "ViewState": "AgIAALMAAAAAAAAAAAAIwNsAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:22:53.648Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Form2.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.cs",
+              "RelativeDocumentMoniker": "Form2.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.cs*",
+              "RelativeToolTip": "Form2.cs*",
+              "ViewState": "AgIAAGwAAAAAAAAAAAAmwJUAAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:19:57.167Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Form2.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.cs",
+              "RelativeDocumentMoniker": "Form2.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form2.cs [Design]*",
+              "RelativeToolTip": "Form2.cs [Design]*",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T22:19:51.608Z",
+              "EditorCaption": " [Design]",
+              "OwnerCaption": "%2"
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
             },
             {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "Form1.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.cs",
+              "RelativeDocumentMoniker": "Form1.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.cs",
+              "RelativeToolTip": "Form1.cs",
+              "ViewState": "AgIAACgAAAAAAAAAAAAAACgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T21:57:29.46Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
               "$type": "Bookmark",
               "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Form1.Designer.cs",
+              "DocumentMoniker": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.Designer.cs",
+              "RelativeDocumentMoniker": "Form1.Designer.cs",
+              "ToolTip": "C:\\Users\\sameh\\OneDrive\\Documents\\GitHub\\Cortex-File_Manager\\Cortex\\Form1.Designer.cs",
+              "RelativeToolTip": "Form1.Designer.cs",
+              "ViewState": "AgIAADwAAAAAAAAAAAAswFAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T21:57:29.463Z"
             }
           ]
         }

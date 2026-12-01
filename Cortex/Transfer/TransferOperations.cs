@@ -20,7 +20,7 @@ namespace Cortex.Transfere
                 return false;
             }
 
-           
+
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(dest));
@@ -33,7 +33,7 @@ namespace Cortex.Transfere
                             return false;
                         case DuplicateAction.Overwrite:
                             break;
-                            
+
                         case DuplicateAction.Rename:
                             dest = GetUniqueFileName(dest);
                             break;
@@ -43,7 +43,7 @@ namespace Cortex.Transfere
                 File.Copy(source, dest, action == DuplicateAction.Overwrite);
                 return true;
             }
-            catch (IOException ex )
+            catch (IOException ex)
             {
                 error = ex.Message;
                 return false;
@@ -53,10 +53,10 @@ namespace Cortex.Transfere
                 error = ex.Message;
                 return false;
             }
-            
+
         }
         private static string GetUniqueFileName(string path)
-        { 
+        {
             string folder = Path.GetDirectoryName(path);
             string filename = Path.GetFileNameWithoutExtension(path);
             string extension = Path.GetExtension(path);
@@ -97,26 +97,32 @@ namespace Cortex.Transfere
                             error = "skipped";
                             return false;
                         case DuplicateAction.Overwrite:
-                            string tempPath = Path.GetFullPath(dest) + ".tmp";
+                            // Step 1: move the source aside. Step 2: delete the old dest. Step 3: move into place.
+                            // If step 2 or 3 fails, put the source back so it is never stranded as a .tmp file.
+                            string tempPath = Path.GetFullPath(dest) + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                            File.Move(source, tempPath);
                             try
                             {
-                                File.Move(source, tempPath);
                                 File.Delete(dest);
                                 File.Move(tempPath, dest);
                                 return true;
                             }
-                            catch (IOException ex)
+                            catch (Exception ex)
                             {
                                 error = ex.Message;
+                                try
+                                {
+                                    if (!File.Exists(dest))
+                                        File.Move(tempPath, dest);       // old dest is gone: finish the move
+                                    else
+                                        File.Move(tempPath, source);     // old dest still there: undo, source returns
+                                }
+                                catch (Exception)
+                                {
+                                    error += " (the data is saved in: " + tempPath + ")";
+                                }
                                 return false;
                             }
-                            catch (UnauthorizedAccessException ex)
-                            {
-                                error = ex.Message;
-                                return false;
-
-                            }
-                            
 
                         case DuplicateAction.Rename:
                             dest = GetUniqueFileName(dest);
@@ -146,10 +152,10 @@ namespace Cortex.Transfere
                 return false;
             }
 
-            string src = Path.GetFullPath(sourceDir).TrimEnd('\\');
-            string dst = Path.GetFullPath(destDir).TrimEnd('\\');
+            string src = Path.GetFullPath(sourceDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string dst = Path.GetFullPath(destDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             if (dst.Equals(src, StringComparison.OrdinalIgnoreCase) ||
-                dst.StartsWith(src + "\\", StringComparison.OrdinalIgnoreCase))
+                dst.StartsWith(src + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             {
                 error = "Cannot copy a folder into itself.";
                 return false;
@@ -169,6 +175,11 @@ namespace Cortex.Transfere
 
                 foreach (string dir in Directory.GetDirectories(sourceDir))
                 {
+                    if ((File.GetAttributes(dir) & FileAttributes.ReparsePoint) == FileAttributes.ReparsePoint)
+                    {
+                        errors.Add(Path.GetFileName(dir) + ": links and junctions are not copied.");
+                        continue;
+                    }
                     string destSub = Path.Combine(destDir, Path.GetFileName(dir));
                     if (!CopyFolder(dir, destSub, action, out string subError) && !string.IsNullOrEmpty(subError))
                         errors.Add(subError);
@@ -191,16 +202,18 @@ namespace Cortex.Transfere
             }
 
             if (!CopyFolder(sourceDir, destDir, action, out error))
-                return false;   
+            {
+                error += " The source folder was NOT deleted. A partial copy may exist at: " + destDir;
+                return false;
+            }
 
             try
             {
                 Directory.Delete(sourceDir, true);
                 return true;
             }
-            catch (IOException ex) { error = ex.Message; return false; }
-            catch (UnauthorizedAccessException ex) { error = ex.Message; return false; }
+            catch (IOException ex) { error = "Copied to " + destDir + " but the source could not be fully deleted: " + ex.Message; return false; }
+            catch (UnauthorizedAccessException ex) { error = "Copied to " + destDir + " but the source could not be fully deleted: " + ex.Message; return false; }
         }
-
     }
 }

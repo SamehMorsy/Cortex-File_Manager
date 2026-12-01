@@ -147,6 +147,7 @@ namespace Cortex
         public Form_Main()
         {
             InitializeComponent();
+            InitTransferFeature();
         }
 
         private void Form_Main_Load(object sender, EventArgs e)
