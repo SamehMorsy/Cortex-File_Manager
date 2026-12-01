@@ -201,5 +201,6 @@ namespace Cortex.Transfere
             catch (IOException ex) { error = ex.Message; return false; }
             catch (UnauthorizedAccessException ex) { error = ex.Message; return false; }
         }
+
     }
 }
