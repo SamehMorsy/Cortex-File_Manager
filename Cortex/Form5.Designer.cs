@@ -29,11 +29,12 @@
         private void InitializeComponent()
         {
             this.Pnl_Header = new System.Windows.Forms.Panel();
+            this.Lbl_ReadingWriting = new System.Windows.Forms.Label();
             this.Lbl_Path = new System.Windows.Forms.Label();
             this.Lbl_RW = new System.Windows.Forms.Label();
             this.Pnl_TextArea = new System.Windows.Forms.Panel();
             this.RTB_ReadWrite = new System.Windows.Forms.RichTextBox();
-            this.Lbl_ReadingWriting = new System.Windows.Forms.Label();
+            this.Btn_Save = new System.Windows.Forms.Button();
             this.Pnl_Header.SuspendLayout();
             this.Pnl_TextArea.SuspendLayout();
             this.SuspendLayout();
@@ -49,6 +50,15 @@
             this.Pnl_Header.Name = "Pnl_Header";
             this.Pnl_Header.Size = new System.Drawing.Size(617, 83);
             this.Pnl_Header.TabIndex = 0;
+            // 
+            // Lbl_ReadingWriting
+            // 
+            this.Lbl_ReadingWriting.AutoSize = true;
+            this.Lbl_ReadingWriting.Location = new System.Drawing.Point(13, 45);
+            this.Lbl_ReadingWriting.Name = "Lbl_ReadingWriting";
+            this.Lbl_ReadingWriting.Size = new System.Drawing.Size(51, 20);
+            this.Lbl_ReadingWriting.TabIndex = 2;
+            this.Lbl_ReadingWriting.Text = "label1";
             // 
             // Lbl_Path
             // 
@@ -73,10 +83,10 @@
             // Pnl_TextArea
             // 
             this.Pnl_TextArea.Controls.Add(this.RTB_ReadWrite);
-            this.Pnl_TextArea.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Pnl_TextArea.Dock = System.Windows.Forms.DockStyle.Top;
             this.Pnl_TextArea.Location = new System.Drawing.Point(0, 83);
             this.Pnl_TextArea.Name = "Pnl_TextArea";
-            this.Pnl_TextArea.Size = new System.Drawing.Size(617, 502);
+            this.Pnl_TextArea.Size = new System.Drawing.Size(617, 440);
             this.Pnl_TextArea.TabIndex = 1;
             // 
             // RTB_ReadWrite
@@ -86,18 +96,20 @@
             this.RTB_ReadWrite.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(130)))), ((int)(((byte)(159)))), ((int)(((byte)(69)))));
             this.RTB_ReadWrite.Location = new System.Drawing.Point(0, 0);
             this.RTB_ReadWrite.Name = "RTB_ReadWrite";
-            this.RTB_ReadWrite.Size = new System.Drawing.Size(617, 502);
+            this.RTB_ReadWrite.Size = new System.Drawing.Size(617, 440);
             this.RTB_ReadWrite.TabIndex = 0;
             this.RTB_ReadWrite.Text = "";
             // 
-            // Lbl_ReadingWriting
+            // Btn_Save
             // 
-            this.Lbl_ReadingWriting.AutoSize = true;
-            this.Lbl_ReadingWriting.Location = new System.Drawing.Point(13, 45);
-            this.Lbl_ReadingWriting.Name = "Lbl_ReadingWriting";
-            this.Lbl_ReadingWriting.Size = new System.Drawing.Size(51, 20);
-            this.Lbl_ReadingWriting.TabIndex = 2;
-            this.Lbl_ReadingWriting.Text = "label1";
+            this.Btn_Save.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(27)))), ((int)(((byte)(32)))));
+            this.Btn_Save.Font = new System.Drawing.Font("Segoe UI", 10.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Btn_Save.Location = new System.Drawing.Point(212, 539);
+            this.Btn_Save.Name = "Btn_Save";
+            this.Btn_Save.Size = new System.Drawing.Size(140, 34);
+            this.Btn_Save.TabIndex = 2;
+            this.Btn_Save.Text = "Save";
+            this.Btn_Save.UseVisualStyleBackColor = false;
             // 
             // Form_RW
             // 
@@ -105,6 +117,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(27)))), ((int)(((byte)(32)))));
             this.ClientSize = new System.Drawing.Size(617, 585);
+            this.Controls.Add(this.Btn_Save);
             this.Controls.Add(this.Pnl_TextArea);
             this.Controls.Add(this.Pnl_Header);
             this.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -130,5 +143,6 @@
         private System.Windows.Forms.Panel Pnl_TextArea;
         private System.Windows.Forms.RichTextBox RTB_ReadWrite;
         private System.Windows.Forms.Label Lbl_ReadingWriting;
+        private System.Windows.Forms.Button Btn_Save;
     }
 }

@@ -47,6 +47,10 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Class1.cs" />
+    <Compile Include="Concurrency\LogManager.cs" />
+    <Compile Include="Concurrency\OperationContracts.cs" />
+    <Compile Include="Concurrency\OperationManager.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -136,9 +140,7 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Concurrency\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <None Include="Assets\ChatGPT Image Nov 26, 2026, 03_16_36 AM.png" />
   </ItemGroup>

@@ -1,6 +1,6 @@
 ﻿namespace Cortex
 {
-    partial class Form_Thread_Monitor
+    partial class Form_Operation_Center
     {
         /// <summary>
         /// Required designer variable.
@@ -109,6 +109,9 @@
             // 
             // DGV_Operations
             // 
+            this.DGV_Operations.AllowUserToAddRows = false;
+            this.DGV_Operations.AllowUserToDeleteRows = false;
+            this.DGV_Operations.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.DGV_Operations.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(27)))), ((int)(((byte)(32)))));
             this.DGV_Operations.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.DGV_Operations.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -127,6 +130,7 @@
             this.DGV_Operations.RowTemplate.Height = 24;
             this.DGV_Operations.Size = new System.Drawing.Size(952, 355);
             this.DGV_Operations.TabIndex = 0;
+            this.DGV_Operations.SelectionChanged += new System.EventHandler(this.DGV_Operations_SelectionChanged);
             // 
             // Clm_Operation
             // 
@@ -134,7 +138,6 @@
             this.Clm_Operation.MinimumWidth = 6;
             this.Clm_Operation.Name = "Clm_Operation";
             this.Clm_Operation.ReadOnly = true;
-            this.Clm_Operation.Width = 125;
             // 
             // Clm_Source
             // 
@@ -142,7 +145,6 @@
             this.Clm_Source.MinimumWidth = 6;
             this.Clm_Source.Name = "Clm_Source";
             this.Clm_Source.ReadOnly = true;
-            this.Clm_Source.Width = 125;
             // 
             // Clm_Destination
             // 
@@ -150,7 +152,6 @@
             this.Clm_Destination.MinimumWidth = 6;
             this.Clm_Destination.Name = "Clm_Destination";
             this.Clm_Destination.ReadOnly = true;
-            this.Clm_Destination.Width = 125;
             // 
             // Clm_Status
             // 
@@ -158,7 +159,6 @@
             this.Clm_Status.MinimumWidth = 6;
             this.Clm_Status.Name = "Clm_Status";
             this.Clm_Status.ReadOnly = true;
-            this.Clm_Status.Width = 125;
             // 
             // Clm_Progress
             // 
@@ -166,7 +166,6 @@
             this.Clm_Progress.MinimumWidth = 6;
             this.Clm_Progress.Name = "Clm_Progress";
             this.Clm_Progress.ReadOnly = true;
-            this.Clm_Progress.Width = 125;
             // 
             // Clm_Started
             // 
@@ -174,7 +173,6 @@
             this.Clm_Started.MinimumWidth = 6;
             this.Clm_Started.Name = "Clm_Started";
             this.Clm_Started.ReadOnly = true;
-            this.Clm_Started.Width = 125;
             // 
             // Clm_Completed
             // 
@@ -182,7 +180,6 @@
             this.Clm_Completed.MinimumWidth = 6;
             this.Clm_Completed.Name = "Clm_Completed";
             this.Clm_Completed.ReadOnly = true;
-            this.Clm_Completed.Width = 125;
             // 
             // Clm_Message
             // 
@@ -190,7 +187,6 @@
             this.Clm_Message.MinimumWidth = 6;
             this.Clm_Message.Name = "Clm_Message";
             this.Clm_Message.ReadOnly = true;
-            this.Clm_Message.Width = 125;
             // 
             // Pnl_Footer
             // 
@@ -222,6 +218,7 @@
             this.Btn_Cancel_Operation.TabIndex = 2;
             this.Btn_Cancel_Operation.Text = "Cancel Operation";
             this.Btn_Cancel_Operation.UseVisualStyleBackColor = false;
+            this.Btn_Cancel_Operation.Click += new System.EventHandler(this.Btn_Cancel_Operation_Click);
             // 
             // label4
             // 
@@ -261,6 +258,7 @@
             // 
             // Lbl_Total
             // 
+            this.Lbl_Total.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(245)))), ((int)(((byte)(233)))));
             this.Lbl_Total.Location = new System.Drawing.Point(100, 4);
             this.Lbl_Total.Name = "Lbl_Total";
             this.Lbl_Total.Size = new System.Drawing.Size(56, 56);
@@ -271,10 +269,10 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label3.Location = new System.Drawing.Point(3, 4);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(34, 15);
+            this.label3.Size = new System.Drawing.Size(49, 23);
             this.label3.TabIndex = 1;
             this.label3.Text = "Total";
             // 
@@ -289,7 +287,8 @@
             // 
             // Lbl_Completed
             // 
-            this.Lbl_Completed.Location = new System.Drawing.Point(100, 4);
+            this.Lbl_Completed.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(245)))), ((int)(((byte)(233)))));
+            this.Lbl_Completed.Location = new System.Drawing.Point(108, 4);
             this.Lbl_Completed.Name = "Lbl_Completed";
             this.Lbl_Completed.Size = new System.Drawing.Size(56, 56);
             this.Lbl_Completed.TabIndex = 2;
@@ -299,10 +298,10 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.Location = new System.Drawing.Point(3, 4);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(68, 15);
+            this.label2.Size = new System.Drawing.Size(99, 23);
             this.label2.TabIndex = 1;
             this.label2.Text = "Completed";
             // 
@@ -317,6 +316,7 @@
             // 
             // Lbl_Running
             // 
+            this.Lbl_Running.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(213)))), ((int)(((byte)(245)))), ((int)(((byte)(233)))));
             this.Lbl_Running.Location = new System.Drawing.Point(100, 4);
             this.Lbl_Running.Name = "Lbl_Running";
             this.Lbl_Running.Size = new System.Drawing.Size(56, 56);
@@ -327,10 +327,10 @@
             // label1
             // 
             this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.Location = new System.Drawing.Point(4, 4);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(53, 15);
+            this.label1.Size = new System.Drawing.Size(77, 23);
             this.label1.TabIndex = 0;
             this.label1.Text = "Running";
             // 
@@ -394,6 +394,7 @@
             this.Btn_Refresh_Logs.TabIndex = 1;
             this.Btn_Refresh_Logs.Text = "Refreh Logs";
             this.Btn_Refresh_Logs.UseVisualStyleBackColor = false;
+            this.Btn_Refresh_Logs.Click += new System.EventHandler(this.Btn_Refresh_Logs_Click);
             // 
             // Btn_Clear
             // 
@@ -404,8 +405,9 @@
             this.Btn_Clear.TabIndex = 0;
             this.Btn_Clear.Text = "Clear Logs";
             this.Btn_Clear.UseVisualStyleBackColor = false;
+            this.Btn_Clear.Click += new System.EventHandler(this.Btn_Clear_Click);
             // 
-            // Form_Thread_Monitor
+            // Form_Operation_Center
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 23F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -415,8 +417,8 @@
             this.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(183)))), ((int)(((byte)(227)))), ((int)(((byte)(106)))));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.Name = "Form_Thread_Monitor";
-            this.Text = "Thread Monitor";
+            this.Name = "Form_Operation_Center";
+            this.Text = "Operation Center";
             this.Tab_Control.ResumeLayout(false);
             this.Tab_Page_Monitor.ResumeLayout(false);
             this.Pnl_Main.ResumeLayout(false);

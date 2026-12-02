@@ -1,98 +1,127 @@
-﻿using Cortex.Searching;
-using Cortex.Transfere;
+﻿
+using Cortex.Concurrency;
+using Cortex.Models;
+using Cortex.Searching;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
 
 namespace Cortex
 {
-    // Member 2 part of Form_Main: Copy / Cut / Paste / Duplicate / Search with BackgroundWorker.
-    // Kept in its own file so Ziad's Form2.cs and Form2.Designer.cs stay almost untouched.
-    // The only change needed in Form2.cs: call InitTransferFeature(); right after InitializeComponent();
+    // Member 2 - Copy / Cut / Paste / Duplicate / Search integration.
+    //
+    // Updated by Member 3:
+    // - Replaced the separate Transfer and Search BackgroundWorkers with the shared OperationManager.
+    // - Each transfer item is now submitted as an independent operation.
+    // - Search is submitted as one operation per search request.
+    // - OperationManager handles BackgroundWorkers, progress, cancellation, and logging.
+    // - The existing UI behavior and Search Results ListView are preserved.
+    //
+    // InitTransferFeature() must be called after InitializeComponent().
+
     public partial class Form_Main
     {
         private List<string> _clipPaths = new List<string>();
         private bool _clipIsCut;
 
-        private BackgroundWorker _transferWorker;
-        private BackgroundWorker _searchWorker;
-        private Form_TransferProgress _progressForm;
-        private TransferJob _currentJob;
-        private bool _busy;
         private bool _transferInitialized;
 
         private const int MaxSearchResults = 5000;
 
+        // Tracks transfer operations so successful Cut operations
+        // can be removed from the clipboard.
+        private class TransferOperationInfo
+        {
+            public string SourcePath;
+            public bool IsMove;
+        }
+
+        private Dictionary<Guid, TransferOperationInfo> _transferOperations
+            = new Dictionary<Guid, TransferOperationInfo>();
+
+        // Tracks Search operations separately from transfer operations.
+        private HashSet<Guid> _searchOperations = new HashSet<Guid>();
+
         private void InitTransferFeature()
         {
             if (_transferInitialized)
-                return;                       // calling it twice must not wire everything twice
+                return;
+
             _transferInitialized = true;
 
-            // -= first: if the same handler was also wired in the Designer, it still fires once.
             Btn_Copy.Click -= Btn_Copy_Click;
             Btn_Copy.Click += Btn_Copy_Click;
+
             Btn_Cut.Click -= Btn_Cut_Click;
             Btn_Cut.Click += Btn_Cut_Click;
+
             Btn_Paste.Click -= Btn_Paste_Click;
             Btn_Paste.Click += Btn_Paste_Click;
+
             Btn_Duplicate.Click -= Btn_Duplicate_Click;
             Btn_Duplicate.Click += Btn_Duplicate_Click;
+
             Btn_Search.Click -= Btn_Search_Click;
             Btn_Search.Click += Btn_Search_Click;
+
             Lvw_Content.KeyDown += Lvw_Content_TransferKeyDown;
+
+            FormClosing -= Form_Main_TransferClosing;
             FormClosing += Form_Main_TransferClosing;
 
-            _transferWorker = new BackgroundWorker();
-            _transferWorker.WorkerReportsProgress = true;
-            _transferWorker.WorkerSupportsCancellation = true;
-            _transferWorker.DoWork += TransferWorker_DoWork;
-            _transferWorker.ProgressChanged += Worker_ProgressChanged;
-            _transferWorker.RunWorkerCompleted += TransferWorker_Completed;
-
-            _searchWorker = new BackgroundWorker();
-            _searchWorker.WorkerReportsProgress = true;
-            _searchWorker.WorkerSupportsCancellation = true;
-            _searchWorker.DoWork += SearchWorker_DoWork;
-            _searchWorker.ProgressChanged += Worker_ProgressChanged;
-            _searchWorker.RunWorkerCompleted += SearchWorker_Completed;
+            // Member 3 integration:
+            // Subscribe to the shared OperationManager instead of creating separate
+            // BackgroundWorkers or progress forms for transfers and searches.
+            operationManager.OperationUpdated += OperationManager_OperationUpdated;
         }
 
-        // Esc or F5 in the list: leave the search results and show the current folder again.
+        // --------------------------------------------------
+        // Keyboard shortcuts
+        // --------------------------------------------------
+
         private void Lvw_Content_TransferKeyDown(object sender, KeyEventArgs e)
         {
-            if (!_busy && (e.KeyCode == Keys.Escape || e.KeyCode == Keys.F5))
+            if (e.KeyCode == Keys.Escape || e.KeyCode == Keys.F5)
             {
                 RefreshCurrentFolder();
                 e.Handled = true;
             }
         }
 
-        // Closing the window while a copy or move runs would kill it half way.
-        private void Form_Main_TransferClosing(object sender, FormClosingEventArgs e)
+        // --------------------------------------------------
+        // Form closing
+        // --------------------------------------------------
+
+        private void Form_Main_TransferClosing(
+            object sender,
+            FormClosingEventArgs e)
         {
-            if (_busy)
+            if (operationManager != null &&
+                operationManager.ActiveOperationCount > 0)
             {
-                MessageBox.Show("An operation is still running. Cancel it or wait until it finishes, then close the window.");
+                MessageBox.Show(
+                    "An operation is still running. Wait until all operations finish before closing the window.");
+
                 e.Cancel = true;
             }
         }
 
-        // ---- the two values the transfer code needs from the UI ----
+        // --------------------------------------------------
+        // UI helpers
+        // --------------------------------------------------
 
-        // Full paths of the selected rows. Hidden items have Tag == null and are skipped.
         private List<string> GetSelectedPaths()
         {
             var paths = new List<string>();
+
             foreach (ListViewItem item in Lvw_Content.SelectedItems)
             {
                 if (item.Tag != null)
                     paths.Add(item.Tag.ToString());
             }
+
             return paths;
         }
 
@@ -101,14 +130,23 @@ namespace Cortex
             return CurrentPath;
         }
 
-        // The one place to call the team's OperationManager / logger (Member 4) once it exists.
-        // Do not create a second log or counter here.
         private void LogOperation(string text)
         {
-            Debug.WriteLine("[Transfer] " + text);
+            System.Diagnostics.Debug.WriteLine("[Transfer] " + text);
         }
 
-        // ---- toolbar buttons ----
+        private void RefreshCurrentFolder()
+        {
+            if (!string.IsNullOrEmpty(CurrentPath) &&
+                Directory.Exists(CurrentPath))
+            {
+                Load_Directory(CurrentPath);
+            }
+        }
+
+        // --------------------------------------------------
+        // Copy / Cut
+        // --------------------------------------------------
 
         private void Btn_Copy_Click(object sender, EventArgs e)
         {
@@ -123,252 +161,341 @@ namespace Cortex
         private void StoreClipboard(bool isCut)
         {
             List<string> paths = GetSelectedPaths();
+
             if (paths.Count == 0)
             {
                 MessageBox.Show("Select one or more items first.");
                 return;
             }
+
             _clipPaths = paths;
             _clipIsCut = isCut;
-            LogOperation((isCut ? "Cut " : "Copied ") + paths.Count + " item(s) to the clipboard.");
+
+            LogOperation(
+                (isCut ? "Cut " : "Copied ") +
+                paths.Count + " item(s) to the clipboard.");
         }
+
+        // --------------------------------------------------
+        // Paste
+        // --------------------------------------------------
 
         private void Btn_Paste_Click(object sender, EventArgs e)
         {
-            if (_busy)
-            {
-                MessageBox.Show("Another operation is still running.");
-                return;
-            }
             if (_clipPaths.Count == 0)
             {
                 MessageBox.Show("Nothing to paste. Use Copy or Cut first.");
                 return;
             }
+
             string folder = GetCurrentFolder();
+
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
             {
                 MessageBox.Show("Open a folder first, then paste.");
                 return;
             }
 
-            var job = new TransferJob();
-            job.Items = new List<string>(_clipPaths);
-            job.DestFolder = folder;
-            job.IsMove = _clipIsCut;
-            StartTransfer(job, _clipIsCut ? "Moving..." : "Copying...");
+            int submitted = 0;
+            int skipped = 0;
+
+            // Each item gets its own independent Operation.
+            List<string> paths = new List<string>(_clipPaths);
+
+            foreach (string source in paths)
+            {
+                if (!File.Exists(source) && !Directory.Exists(source))
+                    continue;
+
+                // Moving an item into its current parent folder is skipped.
+                if (_clipIsCut && IsSameFolder(source, folder))
+                {
+                    skipped++;
+                    continue;
+                }
+
+                OperationType type;
+
+                if (File.Exists(source))
+                {
+                    type = _clipIsCut
+                        ? OperationType.MoveFile
+                        : OperationType.CopyFile;
+                }
+                else
+                {
+                    type = _clipIsCut
+                        ? OperationType.MoveDirectory
+                        : OperationType.CopyDirectory;
+                }
+
+                string destination = Path.Combine(
+                    folder,
+                    Path.GetFileName(source));
+
+                SubmitTransferOperation(
+                    type,
+                    source,
+                    destination,
+                    _clipIsCut);
+
+                submitted++;
+            }
+
+            if (submitted == 0 && skipped == 0)
+            {
+                MessageBox.Show("The selected clipboard items no longer exist.");
+                return;
+            }
+
+            if (skipped > 0)
+            {
+                MessageBox.Show(
+                    skipped + " item(s) were skipped because they are already in this folder.");
+            }
+
+            LogOperation(
+                "Submitted " + submitted + " transfer operation(s).");
         }
+
+        // --------------------------------------------------
+        // Duplicate
+        // --------------------------------------------------
 
         private void Btn_Duplicate_Click(object sender, EventArgs e)
         {
-            if (_busy)
-            {
-                MessageBox.Show("Another operation is still running.");
-                return;
-            }
             List<string> paths = GetSelectedPaths();
+
             if (paths.Count == 0)
             {
                 MessageBox.Show("Select one or more items first.");
                 return;
             }
 
-            var job = new TransferJob();
-            job.Items = paths;
-            job.IsDuplicate = true;
-            StartTransfer(job, "Duplicating...");
-        }
+            int submitted = 0;
 
-        // ---- copy / move / duplicate worker ----
-
-        private void StartTransfer(TransferJob job, string title)
-        {
-            _busy = true;
-            _currentJob = job;
-            LogOperation(title + " " + job.Items.Count + " item(s).");
-
-            _progressForm = new Form_TransferProgress(title, false);
-            _progressForm.CancelRequested += delegate { _transferWorker.CancelAsync(); };
-            _progressForm.Show(this);
-
-            _transferWorker.RunWorkerAsync(job);
-        }
-
-        // Runs on the worker thread: no controls are touched here.
-        private void TransferWorker_DoWork(object sender, DoWorkEventArgs e)
-        {
-            var worker = (BackgroundWorker)sender;
-            var job = (TransferJob)e.Argument;
-            e.Result = TransferRunner.Run(
-                job,
-                delegate { return worker.CancellationPending; },
-                delegate (int percent, string text) { worker.ReportProgress(percent, text); });
-        }
-
-        private void Worker_ProgressChanged(object sender, ProgressChangedEventArgs e)
-        {
-            if (_progressForm != null && !_progressForm.IsDisposed)
-                _progressForm.SetProgress(e.ProgressPercentage, e.UserState as string);
-        }
-
-        private void TransferWorker_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            CloseProgressForm();
-            _busy = false;
-
-            if (e.Error != null)
+            foreach (string source in paths)
             {
-                MessageBox.Show("The operation failed: " + e.Error.Message);
-                RefreshCurrentFolder();
+                bool isFile = File.Exists(source);
+                bool isDirectory = Directory.Exists(source);
+
+                if (!isFile && !isDirectory)
+                    continue;
+
+                string destination = GetUniqueDuplicatePath(source, isFile);
+
+                OperationType type = isFile
+                    ? OperationType.CopyFile
+                    : OperationType.CopyDirectory;
+
+                SubmitTransferOperation(
+                    type,
+                    source,
+                    destination,
+                    false);
+
+                submitted++;
+            }
+
+            if (submitted == 0)
+            {
+                MessageBox.Show("The selected items no longer exist.");
                 return;
             }
 
-            var result = (TransferResult)e.Result;
-
-            // Cut: forget only items the runner reported as really moved (CompletedSources).
-            // Failed, skipped, cancelled and not-yet-reached items stay on the clipboard so Paste can be retried.
-            if (_currentJob != null && _currentJob.IsMove)
-            {
-                _clipPaths.RemoveAll(delegate (string p)
-                {
-                    foreach (string done in result.CompletedSources)
-                    {
-                        if (TransferRunner.SamePath(p, done))
-                            return true;
-                    }
-                    return false;
-                });
-            }
-
-            LogOperation("Finished: " + result.Succeeded + " ok, " + result.Failed + " failed, "
-                + result.Skipped + " skipped" + (result.Cancelled ? ", cancelled." : "."));
-
-            RefreshCurrentFolder();
-            ShowTransferSummary(result);
+            LogOperation(
+                "Submitted " + submitted + " duplicate operation(s).");
         }
 
-        private void ShowTransferSummary(TransferResult result)
+        // --------------------------------------------------
+        // Submit transfer operation
+        // --------------------------------------------------
+
+        private void SubmitTransferOperation(
+            OperationType type,
+            string source,
+            string destination,
+            bool isMove)
         {
-            var sb = new StringBuilder();
-            if (result.Cancelled)
-                sb.AppendLine("Cancelled. Items already finished were kept.");
-            sb.AppendLine("Done: " + result.Succeeded + " of " + result.Total);
-            if (result.Failed > 0)
-                sb.AppendLine("Failed: " + result.Failed);
-            if (result.Skipped > 0)
-                sb.AppendLine("Skipped (already in this folder): " + result.Skipped);
+            string operationName =
+                (isMove ? "Move: " : "Copy: ") +
+                Path.GetFileName(source);
 
-            int shown = 0;
-            foreach (string error in result.Errors)
-            {
-                if (shown == 5)
+            Guid operationId = operationManager.SubmitOperation(
+                type,
+                source,
+                destination,
+                name: operationName);
+
+            _transferOperations[operationId] =
+                new TransferOperationInfo
                 {
-                    sb.AppendLine("...and " + (result.Errors.Count - 5) + " more.");
-                    break;
-                }
-                sb.AppendLine("- " + error);
-                shown++;
-            }
-
-            bool problem = result.Failed > 0 || result.Cancelled || result.Skipped > 0 || result.Succeeded < result.Total;
-            MessageBox.Show(sb.ToString(), "Transfer",
-                MessageBoxButtons.OK, problem ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                    SourcePath = source,
+                    IsMove = isMove
+                };
         }
 
-        // ---- search ----
+        // --------------------------------------------------
+        // Operation Manager updates
+        // --------------------------------------------------
+
+        private void OperationManager_OperationUpdated(
+            object sender,
+            OperationUpdatedEventArgs e)
+        {
+            OperationTask operation = e.Operation;
+
+            if (operation == null)
+                return;
+
+            bool isFinished =
+                operation.Status == OperationStatus.Completed ||
+                operation.Status == OperationStatus.Failed ||
+                operation.Status == OperationStatus.Cancelled;
+
+            if (!isFinished)
+                return;
+
+            // Handle transfer operations.
+            if (_transferOperations.ContainsKey(operation.Id))
+            {
+                TransferOperationInfo info =
+                    _transferOperations[operation.Id];
+
+                if (info.IsMove &&
+                    operation.Status == OperationStatus.Completed &&
+                    operation.Result != null &&
+                    operation.Result.Success &&
+                    !operation.Result.Skipped)
+                {
+                    // Remove only the item that was actually moved.
+                    _clipPaths.RemoveAll(
+                        delegate (string path)
+                        {
+                            return SamePath(path, info.SourcePath);
+                        });
+
+                    if (_clipPaths.Count == 0)
+                        _clipIsCut = false;
+                }
+
+                _transferOperations.Remove(operation.Id);
+
+                RefreshCurrentFolder();
+            }
+
+            // Handle Search operations.
+            if (_searchOperations.Contains(operation.Id))
+            {
+                _searchOperations.Remove(operation.Id);
+
+                OperationResult result = operation.Result;
+
+                if (result == null)
+                    return;
+
+                var outcome = new SearchOutcome
+                {
+                    Items = result.SearchResults,
+                    Errors = result.Errors,
+                    Cancelled = result.WasCancelled,
+                    Truncated = result.Truncated,
+                    FoldersVisited = result.FoldersVisited
+                };
+
+                ShowSearchResults(outcome);
+
+                string note = result.Message;
+
+                if (operation.Status == OperationStatus.Failed)
+                {
+                    note = "Search failed: " + result.ErrorMessage;
+                }
+
+                LogOperation(note);
+
+                if (operation.Status == OperationStatus.Failed ||
+                    outcome.Cancelled ||
+                    outcome.Truncated ||
+                    outcome.Errors.Count > 0 ||
+                    outcome.Items.Count == 0)
+                {
+                    MessageBox.Show(note, "Search");
+                }
+            }
+        }
+
+        // --------------------------------------------------
+        // Search
+        // --------------------------------------------------
 
         private void Btn_Search_Click(object sender, EventArgs e)
         {
-            if (_busy)
-            {
-                MessageBox.Show("Another operation is still running.");
-                return;
-            }
             string folder = GetCurrentFolder();
+
             if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder))
             {
                 MessageBox.Show("Open a folder first, then search inside it.");
                 return;
             }
 
-            string keyword = Form_TextPrompt.Ask(this, "Search", "Search in " + folder + " (name or keyword, * and ? allowed). Esc in the list returns to the folder:");
+            string keyword = Form_TextPrompt.Ask(
+                this,
+                "Search",
+                "Search in " + folder +
+                " (name or keyword, * and ? allowed). Esc in the list returns to the folder:");
+
             if (string.IsNullOrEmpty(keyword))
                 return;
 
-            _busy = true;
-            LogOperation("Search \"" + keyword + "\" in " + folder);
+            Guid operationId = operationManager.SubmitOperation(
+                OperationType.SearchFiles,
+                folder,
+                searchPattern: keyword,
+                name: "Search: " + keyword);
 
-            _progressForm = new Form_TransferProgress("Searching...", true);
-            _progressForm.CancelRequested += delegate { _searchWorker.CancelAsync(); };
-            _progressForm.Show(this);
+            _searchOperations.Add(operationId);
 
-            _searchWorker.RunWorkerAsync(new string[] { folder, keyword });
+            LogOperation(
+                "Submitted search operation: " + keyword);
         }
 
-        private void SearchWorker_DoWork(object sender, DoWorkEventArgs e)
-        {
-            var worker = (BackgroundWorker)sender;
-            var args = (string[])e.Argument;
-            var clock = Stopwatch.StartNew();
-            long lastReport = 0;
+        // --------------------------------------------------
+        // Search results
+        // --------------------------------------------------
 
-            e.Result = SearchOperations.Search(
-                args[0], args[1], true, MaxSearchResults,
-                delegate { return worker.CancellationPending; },
-                delegate (string dir, int count)
-                {
-                    // At most ~5 status updates per second, so the UI queue never floods.
-                    if (clock.ElapsedMilliseconds - lastReport >= 200)
-                    {
-                        lastReport = clock.ElapsedMilliseconds;
-                        worker.ReportProgress(0, "Folders searched: " + count + "  " + dir);
-                    }
-                });
-        }
-
-        private void SearchWorker_Completed(object sender, RunWorkerCompletedEventArgs e)
-        {
-            CloseProgressForm();
-            _busy = false;
-
-            if (e.Error != null)
-            {
-                MessageBox.Show("Search failed: " + e.Error.Message);
-                return;
-            }
-
-            var outcome = (SearchOutcome)e.Result;
-            ShowSearchResults(outcome);
-
-            string note = outcome.Items.Count + " match(es), " + outcome.FoldersVisited + " folder(s) searched.";
-            if (outcome.Cancelled) note += " Search was cancelled, results are partial.";
-            if (outcome.Truncated) note += " Stopped at " + MaxSearchResults + " results, use a more specific search.";
-            if (outcome.Errors.Count > 0) note += " " + outcome.Errors.Count + " folder(s) could not be read.";
-            LogOperation(note);
-
-            if (outcome.Cancelled || outcome.Truncated || outcome.Errors.Count > 0 || outcome.Items.Count == 0)
-                MessageBox.Show(note, "Search");
-        }
-
-        // Fills the same list the folder view uses, so double-click (open file / enter folder) and
-        // Copy / Cut / Duplicate on the selected rows still work (each row's Tag is its full path).
-        // CurrentPath stays the folder that was searched, so Paste goes there.
-        // Esc or F5 returns to the folder view.
         private void ShowSearchResults(SearchOutcome outcome)
         {
-            Txt_Search.Text = "Search results in " + CurrentPath + "   (Esc = back to the folder)";
+            Txt_Search.Text =
+                "Search results in " + CurrentPath +
+                "   (Esc = back to the folder)";
+
             Lvw_Content.BeginUpdate();
+
             try
             {
                 Lvw_Content.Items.Clear();
-                foreach (var found in outcome.Items)
+
+                foreach (SearchResultItem found in outcome.Items)
                 {
                     var row = new ListViewItem(found.Name);
+
                     row.SubItems.Add(found.LastModified.ToString());
-                    row.SubItems.Add(found.IsDirectory ? "File Folder" : Path.GetExtension(found.Name).ToUpper() + " File");
-                    row.SubItems.Add(found.IsDirectory ? "" : Format_Size(found.SizeBytes));
-                    row.SubItems.Add(found.DirectoryPath);   // last column shows where the match lives
+
+                    row.SubItems.Add(
+                        found.IsDirectory
+                            ? "File Folder"
+                            : Path.GetExtension(found.Name).ToUpper() + " File");
+
+                    row.SubItems.Add(
+                        found.IsDirectory
+                            ? ""
+                            : Format_Size(found.SizeBytes));
+
+                    row.SubItems.Add(found.DirectoryPath);
+
                     row.Tag = found.FullPath;
+
                     Lvw_Content.Items.Add(row);
                 }
             }
@@ -378,22 +505,62 @@ namespace Cortex
             }
         }
 
-        // ---- helpers ----
+        // --------------------------------------------------
+        // Path helpers
+        // --------------------------------------------------
 
-        private void CloseProgressForm()
+        private bool IsSameFolder(string source, string destinationFolder)
         {
-            if (_progressForm != null)
+            string sourceParent = Path.GetDirectoryName(
+                Path.GetFullPath(source));
+
+            string destination = Path.GetFullPath(destinationFolder);
+
+            return string.Equals(
+                sourceParent,
+                destination,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        private bool SamePath(string first, string second)
+        {
+            try
             {
-                _progressForm.Close();
-                _progressForm.Dispose();
-                _progressForm = null;
+                return string.Equals(
+                    Path.GetFullPath(first).TrimEnd('\\'),
+                    Path.GetFullPath(second).TrimEnd('\\'),
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
             }
         }
 
-        private void RefreshCurrentFolder()
+        private string GetUniqueDuplicatePath(string source, bool isFile)
         {
-            if (!string.IsNullOrEmpty(CurrentPath) && Directory.Exists(CurrentPath))
-                Load_Directory(CurrentPath);
+            string parent = Path.GetDirectoryName(source);
+            string name = Path.GetFileNameWithoutExtension(source);
+            string extension = isFile
+                ? Path.GetExtension(source)
+                : "";
+
+            string candidate = Path.Combine(
+                parent,
+                name + " - Copy" + extension);
+
+            int counter = 2;
+
+            while (File.Exists(candidate) || Directory.Exists(candidate))
+            {
+                candidate = Path.Combine(
+                    parent,
+                    name + " - Copy (" + counter + ")" + extension);
+
+                counter++;
+            }
+
+            return candidate;
         }
     }
 }

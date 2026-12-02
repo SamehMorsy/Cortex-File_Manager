@@ -1,40 +1,32 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.IO;
 
 namespace Cortex
 {
-    public partial class Form_Create : System.Windows.Forms.Form
+    public partial class Form_Create : Form
     {
-        string Function;
-        string Path;
-        private void CreateFile(string path, string name)
-        {
-            //TODO: Implement file creation logic here
-        }
-        private void CreateFolder(string path, string name)
-        {
-            //TODO: Implement folder creation logic here
-        }
+        private string Function;
+        private string Path;
+
+        public string CreatedPath { get; private set; }
+
         public Form_Create()
         {
             InitializeComponent();
         }
+
         public Form_Create(string function, string path) : this()
         {
-            this.Function = function;
-            this.Path = path;
+            Function = function;
+            Path = path;
         }
+
         private void Form_Create_Load(object sender, EventArgs e)
         {
             Lbl_Function.Text = Function;
         }
+
         private void Btn_Create_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(Txt_Name.Text))
@@ -42,21 +34,24 @@ namespace Cortex
                 MessageBox.Show("Please enter a valid name.");
                 return;
             }
-            string Name = Txt_Name.Text;
-            if (Function == "New File")
+
+            string name = Txt_Name.Text.Trim();
+
+            if (name.IndexOfAny(System.IO.Path.GetInvalidFileNameChars()) >= 0)
             {
-                CreateFile(Path, Name);
+                MessageBox.Show("The name contains invalid characters.");
+                return;
             }
-            else if (Function == "New Folder")
-            {
-                CreateFolder(Path, Name);
-            }
-            MessageBox.Show($"{Function} '{Name}' created successfully at '{Path}'.");
+
+            CreatedPath = System.IO.Path.Combine(Path, name);
+
+            this.DialogResult = DialogResult.OK;
+            this.Close();
         }
         private void btn_Cancel_Click(object sender, EventArgs e)
         {
+            this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
-
     }
 }

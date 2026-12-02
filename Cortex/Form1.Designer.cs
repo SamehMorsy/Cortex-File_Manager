@@ -120,7 +120,7 @@
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(285, 50);
             this.button4.TabIndex = 2;
-            this.button4.Text = "Sameh M. Soliman";
+            this.button4.Text = "Sameh M. Talaia";
             this.button4.UseVisualStyleBackColor = false;
             // 
             // button2

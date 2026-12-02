@@ -1,14 +1,15 @@
-﻿using System;
+﻿using Cortex.Concurrency;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
+using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.IO;
-using System.Diagnostics;
 
 namespace Cortex
 {
@@ -17,6 +18,9 @@ namespace Cortex
         private string CurrentPath;
         private List<string> BackHistory = new List<string>();
         private List<string> ForwardHistory = new List<string>();
+
+        private LogManager logManager;
+        private OperationManager operationManager;
         private void Load_Drives()
         {
             DriveInfo[] Drives = DriveInfo.GetDrives();
@@ -112,6 +116,7 @@ namespace Cortex
             Update_Navigation_Buttons();
             Update_New_Delete_Buttons();
         }
+
         private void Update_Navigation_Buttons()
         {
             Btn_Back.Enabled = BackHistory.Count > 0;
@@ -140,14 +145,54 @@ namespace Cortex
             Btn_New_Folder.Enabled = isValidDirectory;
             Btn_Delete.Enabled = isValidDirectory && isItemSelected;
         }
-        private void Delete_Selected_Item()
-        {
-            // TODO: Implement deletion logic here
-        }
+
         public Form_Main()
         {
             InitializeComponent();
+            logManager = new LogManager();
+            operationManager = new OperationManager(logManager);
+            operationManager.OperationUpdated += FileOperation_OperationUpdated;
             InitTransferFeature();
+        }
+
+        private void FileOperation_OperationUpdated(object sender, OperationUpdatedEventArgs e)
+        {
+            if (e.Operation == null)
+                return;
+
+            OperationType type = e.Operation.Type;
+
+            bool isFileOperation =
+                type == OperationType.CreateFile ||
+                type == OperationType.CreateDirectory ||
+                type == OperationType.DeleteFile ||
+                type == OperationType.DeleteDirectory;
+
+            if (!isFileOperation)
+                return;
+
+            bool isFinished =
+                e.Operation.Status == OperationStatus.Completed ||
+                e.Operation.Status == OperationStatus.Failed ||
+                e.Operation.Status == OperationStatus.Cancelled;
+
+            if (!isFinished)
+                return;
+
+            if (e.Operation.Status == OperationStatus.Completed &&
+                e.Operation.Result.Success)
+            {
+                RefreshCurrentFolder();
+            }
+            else if (e.Operation.Status == OperationStatus.Failed)
+            {
+                MessageBox.Show(
+                    e.Operation.Result.ErrorMessage ??
+                    e.Operation.Result.Message,
+                    "Operation Failed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
 
         private void Form_Main_Load(object sender, EventArgs e)
@@ -334,41 +379,86 @@ namespace Cortex
         }
         private void Btn_OperationCenter_Click(object sender, EventArgs e)
         {
-            Form_Thread_Monitor thread_Monitor = new Form_Thread_Monitor();
-            thread_Monitor.Show();
+            Form_Operation_Center operationCenter = new Form_Operation_Center(operationManager, logManager);
+            operationCenter.Show();
         }
 
         private void Btn_Read_Click(object sender, EventArgs e)
         {
-
             string path = Lvw_Content.SelectedItems[0].Tag.ToString();
-            Form_RW form_RW = new Form_RW("Read", path);
+
+            Form_RW form_RW = new Form_RW("Read", path, operationManager);
             form_RW.Show();
         }
 
         private void Btn_Write_Click(object sender, EventArgs e)
         {
             string path = Lvw_Content.SelectedItems[0].Tag.ToString();
-            Form_RW form_RW = new Form_RW("Write", path);
+
+            Form_RW form_RW = new Form_RW("Write", path, operationManager);
             form_RW.Show();
         }
         private void Btn_New_File_Click(object sender, EventArgs e)
         {
-            Form_Create dialog = new Form_Create("New File", CurrentPath);
-            dialog.ShowDialog();
+            using (Form_Create dialog = new Form_Create("New File", CurrentPath))
+            {
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                operationManager.SubmitOperation(
+                    OperationType.CreateFile,
+                    dialog.CreatedPath,
+                    name: "Create File");
+            }
         }
         private void Btn_New_Folder_Click(object sender, EventArgs e)
         {
-            Form_Create dialog = new Form_Create("New Folder", CurrentPath);
-            dialog.ShowDialog();
+            using (Form_Create dialog = new Form_Create("New Folder", CurrentPath))
+            {
+                if (dialog.ShowDialog() != DialogResult.OK)
+                    return;
+
+                operationManager.SubmitOperation(
+                    OperationType.CreateDirectory,
+                    dialog.CreatedPath,
+                    name: "Create Folder");
+            }
         }
         private void Btn_Delete_Click(object sender, EventArgs e)
         {
-            DialogResult result = MessageBox.Show("Are you sure you want to delete this item?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
-            if (result == DialogResult.Yes)
+            if (Lvw_Content.SelectedItems.Count == 0)
+                return;
+
+            string path = Lvw_Content.SelectedItems[0].Tag?.ToString();
+
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+            DialogResult result = MessageBox.Show(
+                "Are you sure you want to delete this item?",
+                "Confirm Delete",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (result != DialogResult.Yes)
+                return;
+
+            if (File.Exists(path))
             {
-                // Delete item
-                Delete_Selected_Item();
+                operationManager.SubmitOperation(
+                    OperationType.DeleteFile,
+                    path,
+                    name: "Delete File");
+            }
+            else if (Directory.Exists(path))
+            {
+                operationManager.SubmitOperation(
+                    OperationType.DeleteDirectory,
+                    path,
+                    name: "Delete Folder");
+            }
+            else
+            {
+                MessageBox.Show("The selected item no longer exists.");
             }
         }
         private void Form2_FormClosing(object sender, FormClosedEventArgs e)
